@@ -1,6 +1,6 @@
 // =============================================================================
 // COLLICO BOSQUE ABIERTO — cc.js (Collico Companion)
-// Módulo autocontenido: TTS · Geofence · Toast · Wake Lock · Bienvenida
+// Módulo autocontenido: Voz · Geofence · Avisos · Wake Lock
 // 
 // Diseñado con FEATURE DETECTION para que falle silenciosamente en dispositivos
 // que no soporten alguna API (ej. iOS no tiene navigator.vibrate, iOS < 16.4
@@ -14,95 +14,77 @@ window.CC = (() => {
   'use strict';
 
   // ─────────────────────────────────────────────────────────────────────────
-  // 1. AUDIO TTS — Síntesis de voz español Chileno (es-CL)
+  // 1. VOZ — frases grabadas (assets/voz). La voz del teléfono queda de respaldo.
   // ─────────────────────────────────────────────────────────────────────────
-  let _audioEnabled  = true;
-  let _audioUnlocked = false;
-  const _ttsAvailable = ('speechSynthesis' in window) && ('SpeechSynthesisUtterance' in window);
-  const _queue       = [];
-  let   _speaking    = false;
+  let _audioEnabled = true;
+  let _desbloqueado = false;
+  let _sonando = false;
+  let _turno = 0;
+  const _cola = [];
+  const _audio = new Audio();
+  const _tts = 'speechSynthesis' in window;
+  // iOS solo deja sonar después un <audio> que ya sonó dentro de un toque
+  const _SILENCIO = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';
 
-  /**
-   * Desbloquea TTS en iOS — REQUIERE un gesto del usuario activo (no passive).
-   * Se llama desde el overlay de "primer toque" en mapa.html.
-   */
   function unlockAudio() {
-    if (_audioUnlocked || !_ttsAvailable) return;
-    _audioUnlocked = true;
-    // Truco iOS: utterance silente con volumen 0 desbloquea la cola
-    const u = new SpeechSynthesisUtterance('');
-    u.volume = 0; u.lang = 'es-CL';
-    window.speechSynthesis.speak(u);
+    if (_desbloqueado) return;
+    _desbloqueado = true;
+    _audio.src = _SILENCIO;
+    _audio.play().catch(() => {});
+    if (_tts) { const u = new SpeechSynthesisUtterance(''); u.volume = 0; speechSynthesis.speak(u); }
   }
 
-  function _bestVoice() {
-    if (!_ttsAvailable) return null;
-    const voices = window.speechSynthesis.getVoices();
-    return voices.find(v => v.lang === 'es-CL')
-        || voices.find(v => v.lang.startsWith('es-CL'))
-        || voices.find(v => v.lang.startsWith('es-'))
-        || null;
-  }
-
-  function _buildU(texto) {
+  function _hablarTelefono(texto, fin) {
+    if (!_tts || !texto) return fin();
     const u = new SpeechSynthesisUtterance(texto);
-    u.lang = 'es-CL'; u.rate = 0.95; u.pitch = 1.0; u.volume = 1.0;
-    const v = _bestVoice(); if (v) u.voice = v;
-    return u;
+    u.lang = 'es-CL'; u.rate = 0.95;
+    const v = speechSynthesis.getVoices().find(x => x.lang.startsWith('es'));
+    if (v) u.voice = v;
+    u.onend = u.onerror = fin;
+    speechSynthesis.speak(u);
   }
 
-  function _playNext() {
-    if (!_queue.length) { _speaking = false; return; }
-    _speaking = true;
-    const texto = _queue.shift();
-    const u = _buildU(texto);
-    u.onend = u.onerror = _playNext;
-    window.speechSynthesis.speak(u);
-  }
-
-  /**
-   * Sintetiza texto en voz.
-   * @param {string}  texto
-   * @param {boolean} prioridad — true: cancela y habla ya (peligros, alertas)
-   *                               false: encola (inicio/fin/POI, bienvenida)
-   */
-  function speak(texto, prioridad) {
-    if (!_audioEnabled || !_ttsAvailable) return;
-    if (prioridad) {
-      window.speechSynthesis.cancel();
-      _queue.length = 0;
-      _speaking = false;
-      const u = _buildU(texto);
-      u.onend = u.onerror = _playNext;
-      _speaking = true;
-      window.speechSynthesis.speak(u);
-    } else {
-      _queue.push(texto);
-      if (!_speaking) _playNext();
+  async function _siguiente() {
+    const item = _cola.shift();
+    if (!item) { _sonando = false; return; }
+    _sonando = true;
+    const turno = ++_turno;
+    let listo = false;
+    const fin = () => { if (listo || turno !== _turno) return; listo = true; _siguiente(); };
+    try {
+      const r = await fetch(`assets/voz/${item.clip}.mp3`);
+      if (!r.ok) throw new Error('sin audio');
+      const url = URL.createObjectURL(await r.blob());
+      if (turno !== _turno) { URL.revokeObjectURL(url); return; }
+      _audio.onended = () => { URL.revokeObjectURL(url); fin(); };
+      _audio.src = url;
+      await _audio.play();
+    } catch (e) {
+      if (turno === _turno) _hablarTelefono(item.texto, fin);
     }
+  }
+
+  function _callar() {
+    _turno++;
+    _cola.length = 0;
+    _sonando = false;
+    _audio.pause();
+    if (_tts) speechSynthesis.cancel();
+  }
+
+  /** prioridad = true interrumpe lo que esté sonando (avisos de peligro). */
+  function decir(clip, texto, prioridad) {
+    if (!_audioEnabled) return;
+    if (prioridad) _callar();
+    _cola.push({ clip, texto });
+    if (!_sonando) _siguiente();
   }
 
   function toggleAudio() {
     unlockAudio();
     _audioEnabled = !_audioEnabled;
-    const btn = document.getElementById('btn-audio-toggle');
-    if (btn) {
-      btn.textContent = _audioEnabled ? '🔊' : '🔇';
-      btn.classList.toggle('audio-off', !_audioEnabled);
-      btn.title = _audioEnabled ? 'Audio ON' : 'Audio OFF';
-    }
-    if (!_audioEnabled && _ttsAvailable) {
-      window.speechSynthesis.cancel();
-      _queue.length = 0;
-      _speaking = false;
-    }
-  }
-
-  function isAudioAvailable() { return _ttsAvailable; }
-
-  // Pre-cargar voces (Firefox/Chrome cargan asíncrono)
-  if (_ttsAvailable && window.speechSynthesis.onvoiceschanged !== undefined) {
-    window.speechSynthesis.onvoiceschanged = () => {};
+    if (!_audioEnabled) _callar();
+    return _audioEnabled;
   }
 
 
@@ -170,7 +152,18 @@ window.CC = (() => {
     candidatos.sort((a, b) => a.distancia - b.distancia);
     const winner = candidatos[0];
     _visited.add(winner.key);
-    _triggerAlert(winner.sendero, winner.tipo);
+    const tipo = _tipoReal(winner.sendero, winner.tipo);
+    if (tipo) _triggerAlert(winner.sendero, tipo);
+  }
+
+  // Un sendero bidireccional se puede empezar por cualquier punta: la primera que
+  // se pisa es el inicio y la segunda el final. Los que llevan a un lugar no.
+  const _CON_DESTINO = ['mirador_puma', 'mirador_kunstmann', 'cascada'];
+  function _tipoReal(s, tipo) {
+    if (s.unidireccional) return tipo;
+    const otra = _visited.has(s.id + (tipo === 'inicio' ? '_fin' : '_inicio'));
+    if (_CON_DESTINO.includes(s.id)) return (tipo === 'inicio' && otra) ? null : tipo;
+    return otra ? 'fin' : 'inicio';
   }
 
   /**
@@ -194,92 +187,37 @@ window.CC = (() => {
 
   function _triggerAreaAlert(area) {
     const tts = area.mensaje_tts || `Estás en ${area.nombre}. Punto de orientación del parque.`;
-    const toast = `${area.emoji} ${area.nombre} · ${area.descripcion.split('·')[0].trim()}`;
-    
     if ('vibrate' in navigator) {
       try { navigator.vibrate([200, 100, 200, 100, 200]); } catch(e) {}
     }
-    speak(tts, true);  // prioritario
-    showToast(toast, 'warn', 8000);
+    decir('area_' + area.id, tts, true);
+    aviso({ icono: area.tipo === 'bifurcacion' ? 'triangle-alert' : 'signpost', titulo: area.nombre,
+            texto: area.tipo === 'bifurcacion' ? 'Dobla a la derecha. Toca para ver el detalle.' : 'Toca para ver cómo volver al acceso.',
+            nivel: 'alerta', ms: 12000, area: area.id });
   }
 
   function _triggerAlert(s, tipo) {
-    const emoji = s.emoji || '📍';
-    let audioMsg, toastMsg, level, dur;
-
-    if (tipo === 'inicio') {
-      audioMsg  = `Entrando a ${s.nombre}. ${s.dificultad}. ${s.dist_km} kilómetros.`;
-      toastMsg  = `${emoji} Inicio: ${s.nombre} · ${s.dificultad} · ${s.dist_km} km`;
-      level     = 'normal';
-      dur       = 5000;
-    } else {
-      audioMsg  = `Llegando al fin de ${s.nombre}. Buen recorrido.`;
-      toastMsg  = `${emoji} Fin de ${s.nombre} ¡Bien hecho!`;
-      level     = 'normal';
-      dur       = 4500;
-    }
-
+    const inicio = tipo === 'inicio';
+    const texto = inicio
+      ? `Entrando a ${s.nombre}. ${s.dificultad}.`
+      : `Llegaste al final de ${s.nombre}. Buen recorrido.`;
     // Vibración (Android, no iOS — feature detection silenciosa)
     if ('vibrate' in navigator) {
       try { navigator.vibrate([100, 50, 100]); } catch(e) {}
     }
 
-    speak(audioMsg, false);
-    showToast(toastMsg, level, dur);
+    decir(`${s.id}_${tipo}`, texto, false);
+    aviso({ icono: inicio ? 'signpost' : 'flag', titulo: s.nombre,
+            texto: inicio ? `Estás entrando · ${s.dificultad} · ${String(s.dist_km).replace('.', ',')} km` : 'Llegaste. Buen recorrido.',
+            ms: 7000, sendero: s.id });
   }
 
 
   // ─────────────────────────────────────────────────────────────────────────
-  // 3. TOAST visual — Banner animado top
+  // 3. AVISO visual — lo dibuja la página (mapa.js)
   // ─────────────────────────────────────────────────────────────────────────
-  let _toastEl    = null;
-  let _toastTimer = null;
-
-  function _ensureToast() {
-    if (_toastEl) return;
-    _toastEl = document.createElement('div');
-    _toastEl.className = 'collico-toast';
-    // Estilos inline para no depender del CSS externo
-    _toastEl.style.cssText = `
-      position:fixed; top:80px; left:50%; transform:translateX(-50%) translateY(-20px);
-      max-width:90%; padding:12px 18px;
-      background:#1b5e20; color:#fff;
-      border-radius:24px; font-family:'Inter',sans-serif;
-      font-size:14px; font-weight:600;
-      box-shadow:0 8px 24px rgba(0,0,0,.4);
-      opacity:0; pointer-events:none;
-      transition:opacity .3s, transform .3s;
-      z-index:9999; text-align:center; line-height:1.4;
-    `;
-    document.body.appendChild(_toastEl);
-  }
-
-  /**
-   * Muestra un toast animado.
-   * @param {string} msg
-   * @param {'normal'|'alert'|'danger'|'info'} nivel
-   * @param {number} duracion ms (default 3500)
-   */
-  function showToast(msg, nivel, duracion) {
-    nivel    = nivel    || 'normal';
-    duracion = duracion || 3500;
-    _ensureToast();
-    clearTimeout(_toastTimer);
-    const colors = {
-      normal: '#1b5e20',
-      info:   '#0d47a1',
-      alert:  '#bf360c',
-      danger: '#b71c1c'
-    };
-    _toastEl.style.background = colors[nivel] || colors.normal;
-    _toastEl.textContent = msg;
-    // Re-trigger animation
-    _toastEl.style.opacity = '1';
-    _toastEl.style.transform = 'translateX(-50%) translateY(0)';
-    _toastTimer = setTimeout(() => {
-      _toastEl.style.opacity = '0';
-      _toastEl.style.transform = 'translateX(-50%) translateY(-20px)';
-    }, duracion);
+  function aviso(datos) {
+    window.dispatchEvent(new CustomEvent('cc:aviso', { detail: datos }));
   }
 
 
@@ -343,79 +281,13 @@ window.CC = (() => {
   });
 
 
-  // ─────────────────────────────────────────────────────────────────────────
-  // 6. BIENVENIDA personalizada (toast + TTS)
-  // ─────────────────────────────────────────────────────────────────────────
-  function _getNombre() {
-    // De querystring o de sessionStorage
-    const qs = new URLSearchParams(window.location.search).get('nombre');
-    if (qs) return qs.trim();
-    try {
-      const v = sessionStorage.getItem('collico_v');
-      if (v) return (JSON.parse(v).nombre || '').trim();
-    } catch(e) {}
-    return '';
+  function bienvenida() {
+    decir('bienvenida', `Te damos la bienvenida al ${window.PARQUE_CONFIG.nombre}.`, false);
   }
 
-  /** Toast inmediato al cargar la página. */
-  function showToastBienvenida() {
-    const nombre = _getNombre();
-    const parque = (typeof window.PARQUE_CONFIG !== 'undefined' && window.PARQUE_CONFIG.nombre) || 'Parque Collico';
-    const msg    = nombre
-      ? `👋 ¡Hola, ${nombre}! Bienvenido al ${parque}`
-      : `🌿 Bienvenido al ${parque}`;
-    showToast(msg, 'normal', 5500);
-  }
-
-  /** TTS de bienvenida — se llama después del primer gesto (audio desbloqueado). */
-  function speakBienvenida() {
-    const nombre = _getNombre();
-    const parque = (typeof window.PARQUE_CONFIG !== 'undefined' && window.PARQUE_CONFIG.nombre) || 'Parque Collico';
-    const total  = (typeof window.PARQUE_CONFIG !== 'undefined' && window.PARQUE_CONFIG.total_senderos) || 12;
-    let msg;
-    if (nombre) {
-      msg = `Bienvenido ${nombre}. Tienes ${total} senderos disponibles en ${parque}. GPS activado.`;
-    } else {
-      msg = `Bienvenido al ${parque}. Explora el bosque con seguridad. GPS activado.`;
-    }
-    speak(msg, false);
-  }
-
-
-  // ─────────────────────────────────────────────────────────────────────────
-  // 7. INDICADOR DE CAPACIDADES — para debugging y para el badge UI
-  // ─────────────────────────────────────────────────────────────────────────
-  function getCapabilities() {
-    return {
-      tts:         _ttsAvailable,
-      wakeLock:    _wakeLockAvailable,
-      vibrate:     'vibrate' in navigator,
-      geolocation: 'geolocation' in navigator,
-      serviceWorker: 'serviceWorker' in navigator,
-      cacheAPI:    'caches' in window,
-      online:      navigator.onLine
-    };
-  }
-
-
-  // ─────────────────────────────────────────────────────────────────────────
-  // API PÚBLICA
-  // ─────────────────────────────────────────────────────────────────────────
   return {
-    // Audio
-    speak, unlockAudio, toggleAudio, isAudioAvailable,
-    // Geofence
-    checkGeofences,
-    checkAreasCriticas,
-    // Toast
-    showToast,
-    // Wake Lock
-    requestWakeLock, releaseWakeLock, isWakeLockAvailable,
-    // Visibility
-    onVisibilityResume,
-    // Bienvenida
-    showToastBienvenida, speakBienvenida,
-    // Misc
-    getCapabilities
+    decir, unlockAudio, toggleAudio, bienvenida, aviso,
+    checkGeofences, checkAreasCriticas,
+    requestWakeLock, releaseWakeLock, onVisibilityResume
   };
 })();

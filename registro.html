@@ -1,174 +1,74 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es-CL">
 <head>
   <meta charset="UTF-8"/>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+  <meta name="theme-color" content="#080C0A"/>
   <title>Parque Collico · Registro</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com"/>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&display=swap" rel="stylesheet"/>
-
-  <!-- Config primero -->
-  <script src="assets/config.js"></script>
-
-  <!-- Firebase con config desde FIREBASE_CONFIG -->
-  <script type="module">
-    import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js';
-    import { getDatabase, ref, set } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js';
-    const app = initializeApp(window.FIREBASE_CONFIG);
-    window._db  = getDatabase(app);
-    window._ref = ref;
-    window._set = set;
-  </script>
-
+  <link rel="stylesheet" href="assets/fuentes.css"/>
   <style>
-    :root {
-      --bg:   #080C0A;
-      --teal: #3EC9A7;
-      --t2:   rgba(62,201,167,0.11);
-      --w:    #F5F9F7;
-      --m:    rgba(245,249,247,0.5);
-      --dim:  rgba(245,249,247,0.06);
-      --line: rgba(245,249,247,0.08);
-    }
-    *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
-    body {
-      font-family:'Inter',sans-serif;
-      background:var(--bg); color:var(--w);
-      min-height:100svh; display:flex; flex-direction:column;
-      -webkit-font-smoothing:antialiased;
-    }
-
-    header {
-      padding:16px 20px;
-      display:flex; align-items:center; justify-content:space-between;
-      border-bottom:1px solid var(--line); flex-shrink:0;
-    }
-    .back { display:flex; align-items:center; gap:6px; color:var(--m); text-decoration:none; font-size:13px; font-weight:500; }
-    .hd-tag { font-size:11px; font-weight:600; color:var(--teal); }
-
-    main { flex:1; padding:32px 20px 56px; max-width:420px; margin:0 auto; width:100%; }
-
-    .kicker { display:flex; align-items:center; gap:8px; font-size:10px; font-weight:600; letter-spacing:3px; text-transform:uppercase; color:var(--teal); margin-bottom:10px; }
-    .kicker::before { content:''; display:block; width:14px; height:1px; background:var(--teal); }
-
-    h1 { font-size:28px; font-weight:900; letter-spacing:-1px; line-height:1.1; margin-bottom:6px; }
-    .sub { font-size:13px; color:var(--m); line-height:1.6; margin-bottom:24px; }
-
-    .field { margin-bottom:12px; }
-    .field label { display:block; font-size:10px; font-weight:600; letter-spacing:1.5px; text-transform:uppercase; color:var(--m); margin-bottom:6px; }
-    .field input {
-      width:100%; padding:13px 14px; font-size:16px;
-      background:var(--dim); border:1.5px solid var(--line);
-      border-radius:10px; color:var(--w);
-      font-family:'Inter',sans-serif; outline:none;
-      transition:border-color .15s; -webkit-appearance:none;
-    }
-    .field input::placeholder { color:rgba(245,249,247,.2); }
-    .field input:focus { border-color:var(--teal); background:var(--t2); }
-    .phone-row { display:flex; gap:8px; }
-    .prefix { padding:13px 12px; background:var(--dim); border:1.5px solid var(--line); border-radius:10px; color:var(--m); font-size:15px; font-family:'Inter',sans-serif; white-space:nowrap; flex-shrink:0; }
-
-    .tc-section { margin:20px 0; }
-    .tc-label { font-size:10px; font-weight:600; letter-spacing:1.5px; text-transform:uppercase; color:var(--m); margin-bottom:8px; }
-
-    .tc-scroll {
-      background:var(--dim); border:1px solid var(--line);
-      border-radius:10px; padding:14px;
-      height:160px; overflow-y:auto;
-      font-size:11px; line-height:1.65; color:var(--m);
-      margin-bottom:12px;
-    }
-    .tc-scroll::-webkit-scrollbar { width:4px; }
-    .tc-scroll::-webkit-scrollbar-track { background:transparent; }
-    .tc-scroll::-webkit-scrollbar-thumb { background:rgba(245,249,247,.15); border-radius:2px; }
-    .tc-scroll h4 { font-size:11px; font-weight:700; color:var(--w); margin:10px 0 4px; }
+    :root { --bg:#080C0A; --sup:#101714; --linea:rgba(245,249,247,.2); --verde:#3EC9A7; --blanco:#F5F9F7; --gris:#B4C0BA; --error:#FF9B8F; }
+    *,*::before,*::after { margin:0; padding:0; box-sizing:border-box; }
+    body { font-family:'DM Sans',system-ui,sans-serif; background:var(--bg); color:var(--blanco); -webkit-font-smoothing:antialiased; }
+    :focus-visible { outline:3px solid var(--verde); outline-offset:2px; }
+    main { max-width:480px; margin:0 auto; padding:calc(14px + env(safe-area-inset-top,0px)) 22px calc(40px + env(safe-area-inset-bottom,0px)); }
+    .volver { display:inline-flex; align-items:center; gap:8px; min-height:48px; color:var(--gris); text-decoration:none; font-size:15px; }
+    h1 { font:400 46px/1 'Instrument Serif',serif; letter-spacing:-.5px; margin:16px 0 12px; }
+    h1 em { color:var(--verde); }
+    .intro { font-size:16px; line-height:1.5; color:var(--gris); margin-bottom:28px; }
+    label.campo { display:block; font-size:15px; font-weight:500; margin-bottom:18px; }
+    .campo small { font-size:14px; font-weight:400; color:var(--gris); }
+    .campo input { display:block; width:100%; height:54px; margin-top:7px; padding:0 16px; font:inherit; font-size:17px; color:var(--blanco); background:var(--sup); border:1.5px solid var(--linea); border-radius:14px; }
+    .campo input:focus { outline:none; border-color:var(--verde); }
+    .tel { position:relative; display:block; }
+    .tel span { position:absolute; left:16px; top:0; line-height:54px; font-size:17px; color:var(--gris); }
+    .tel input { padding-left:72px; }
+    h2 { font-size:17px; font-weight:600; margin:30px 0 10px; }
+    .tc-scroll { height:min(46vh,380px); overflow-y:auto; overscroll-behavior:contain; padding:18px; background:var(--sup); border:1.5px solid var(--linea); border-radius:14px 14px 0 0; font-size:15px; line-height:1.55; color:#DCE5E0; }
+    .tc-scroll h4 { font-size:15px; line-height:1.4; color:var(--blanco); margin:18px 0 6px; }
     .tc-scroll h4:first-child { margin-top:0; }
-    .tc-scroll p { margin-bottom:6px; }
-    .tc-scroll ul { padding-left:16px; margin-bottom:6px; }
-    .tc-scroll ul li { margin-bottom:3px; }
-
-    .checks { display:flex; flex-direction:column; gap:10px; margin-bottom:20px; }
-    .check-row {
-      display:flex; align-items:flex-start; gap:12px;
-      padding:12px 14px;
-      background:var(--dim); border:1.5px solid var(--line);
-      border-radius:10px; cursor:pointer;
-      transition:border-color .15s;
-      -webkit-tap-highlight-color:transparent;
-    }
-    .check-row.checked { border-color:var(--teal); background:var(--t2); }
-    .check-box {
-      width:20px; height:20px; flex-shrink:0;
-      border:2px solid rgba(245,249,247,.25); border-radius:5px;
-      background:transparent; margin-top:1px;
-      display:flex; align-items:center; justify-content:center;
-      transition:all .15s;
-    }
-    .check-row.checked .check-box { background:var(--teal); border-color:var(--teal); }
-    .check-box svg { display:none; }
-    .check-row.checked .check-box svg { display:block; }
-    .check-txt { font-size:12px; color:var(--m); line-height:1.5; flex:1; }
-    .check-txt strong { color:var(--w); font-weight:600; }
-
-    .submit {
-      width:100%; padding:16px;
-      background:var(--teal); color:#050A07;
-      font-family:'Inter',sans-serif; font-size:15px; font-weight:700;
-      border:none; border-radius:50px; cursor:pointer;
-      display:flex; align-items:center; justify-content:center; gap:10px;
-      -webkit-tap-highlight-color:transparent;
-      transition:all .15s; opacity:.4; pointer-events:none;
-    }
-    .submit.enabled { opacity:1; pointer-events:auto; }
-    .submit.enabled:active { background:#5DD9BA; }
-    .submit.loading { opacity:.6; pointer-events:none; }
-
-    .legal { text-align:center; font-size:10px; color:rgba(245,249,247,.18); margin-top:14px; line-height:1.8; }
+    .tc-scroll p { margin-bottom:8px; }
+    .tc-scroll ul { padding-left:20px; }
+    .tc-scroll li { margin-bottom:6px; }
+    .avance { height:4px; background:var(--linea); border-radius:0 0 4px 4px; overflow:hidden; }
+    .avance i { display:block; height:100%; width:100%; background:var(--verde); transform:scaleX(0); transform-origin:left; }
+    .pista { font-size:14px; line-height:1.4; color:var(--gris); margin:10px 0 16px; }
+    .acepto { display:flex; gap:14px; align-items:flex-start; padding:16px; border:1.5px solid var(--linea); border-radius:14px; font-size:15px; line-height:1.5; cursor:pointer; }
+    .acepto input { width:26px; height:26px; flex-shrink:0; accent-color:var(--verde); }
+    .acepto:has(:disabled) { color:var(--gris); cursor:not-allowed; }
+    .acepto:has(:checked) { border-color:var(--verde); }
+    .error { min-height:24px; margin:14px 0 10px; font-size:15px; line-height:1.4; color:var(--error); }
+    .entrar { width:100%; min-height:58px; display:flex; align-items:center; justify-content:center; gap:10px; border:0; border-radius:29px; background:var(--verde); color:#06100C; font:700 17px 'DM Sans',sans-serif; cursor:pointer; }
+    .entrar:disabled { opacity:.7; }
+    .legal { font-size:13px; line-height:1.6; color:var(--gris); text-align:center; margin-top:20px; }
   </style>
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-CGCN6FYGNT"></script>
   <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-CGCN6FYGNT');</script>
+  <script src="assets/config.js"></script>
+  <script src="assets/visita.js"></script>
+  <script>
+    if (!/[?&](dev|demo)=1/.test(location.search) && Visita.leer()) location.replace('mapa.html' + location.search);
+  </script>
 </head>
 <body>
-
-<script>
-  // Saltar el auto-redirect al mapa cuando estás en modo dev (?dev=1 o ?demo=1)
-  if (!/[?&](dev|demo)=1/.test(location.search) && sessionStorage.getItem('collico_v')) {
-    window.location.replace('mapa.html');
-  }
-</script>
-
-<header>
-  <a href="landing.html" class="back">
-    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
-    Volver
-  </a>
-  <span class="hd-tag" id="hd-tag">Parque Collico</span>
-</header>
-
 <main>
-  <div class="kicker">Registro de visita</div>
-  <h1>Tu acceso<br/>al bosque.</h1>
-  <p class="sub">Completa tu registro para activar el GPS y acceder al mapa de senderos.</p>
+  <a href="landing.html" class="volver"><span data-icono="arrow-left" data-tam="20"></span>Volver</a>
+  <h1>Tu acceso al <em>bosque</em></h1>
+  <p class="intro">Regístrate una vez por visita para abrir el mapa.</p>
 
-  <div class="field">
-    <label>Nombre completo</label>
-    <input type="text" id="nombre" placeholder="Tu nombre" autocomplete="given-name"/>
-  </div>
-  <div class="field">
-    <label>Email</label>
-    <input type="email" id="email" placeholder="tu@email.com" autocomplete="email"/>
-  </div>
-  <div class="field">
-    <label>Teléfono</label>
-    <div class="phone-row">
-      <div class="prefix">+56 9</div>
-      <input type="tel" id="tel" placeholder="8 dígitos" maxlength="8" autocomplete="tel"/>
-    </div>
-  </div>
+  <form id="form" novalidate>
+    <label class="campo">Nombre completo
+      <input id="nombre" autocomplete="name" maxlength="80" required/>
+    </label>
+    <label class="campo">Correo
+      <input type="email" id="email" autocomplete="email" inputmode="email"/>
+    </label>
+    <label class="campo">Teléfono
+      <span class="tel"><span>+56 9</span><input type="tel" id="tel" autocomplete="tel-national" inputmode="numeric"/></span>
+    </label>
 
-  <div class="tc-section">
-    <div class="tc-label">Términos y condiciones</div>
-    <div class="tc-scroll">
+    <h2 id="tc-titulo">Términos y condiciones</h2>
+    <div class="tc-scroll" id="tc" tabindex="0" role="region" aria-labelledby="tc-titulo">
       <h4>COMPROMISO DE CONDUCTA Y LIBERACIÓN DE RESPONSABILIDAD — PROGRAMA BOSQUE ABIERTO</h4>
 
       <h4>PRIMERO: AUTORIZACIÓN DE INGRESO</h4>
@@ -196,89 +96,64 @@
       <h4>SEXTO: DOMICILIO Y COMPETENCIA</h4>
       <p>Para todos los efectos derivados del presente instrumento, se fija domicilio en la comuna donde se encuentra el Predio y se prorroga competencia ante los Tribunales Ordinarios de Justicia de dicho lugar.</p>
     </div>
-  </div>
+    <div class="avance"><i id="avance"></i></div>
+    <p class="pista" id="pista">Desliza el texto hasta el final para poder aceptar.</p>
 
-  <div class="checks">
-    <div class="check-row" id="chk-tc" onclick="toggleCheck('chk-tc')">
-      <div class="check-box">
-        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#050A07" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg>
-      </div>
-      <div class="check-txt">
-        <strong>He leído y acepto los Términos y Condiciones</strong> del Programa Bosque Abierto de Forestal Arauco, incluyendo la liberación de responsabilidad, el compromiso de conducta y el uso de mi ubicación GPS por el equipo del parque con fines de seguridad.
-      </div>
-    </div>
-  </div>
+    <label class="acepto">
+      <input type="checkbox" id="acepto" disabled/>
+      <span><strong>He leído y acepto los Términos y Condiciones</strong> del Programa Bosque Abierto de Forestal Arauco, incluyendo la liberación de responsabilidad, el compromiso de conducta y el uso de mi ubicación GPS por el equipo del parque con fines de seguridad.</span>
+    </label>
 
-  <button class="submit" id="submit-btn" onclick="go()">
-    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-    Entrar al Parque con GPS
-  </button>
-
-  <p class="legal" id="legal">ARAUCO Bosque Abierto · Tus datos se tratan conforme a la Ley N°19.628</p>
+    <p class="error" id="error" role="alert"></p>
+    <button class="entrar" id="entrar">Entrar al parque <span data-icono="arrow-right" data-tam="20"></span></button>
+  </form>
+  <p class="legal" id="legal"></p>
 </main>
 
+<script src="assets/iconos.js"></script>
 <script>
-// Mostrar nombre del parque (de PARQUE_CONFIG, replicable)
-document.getElementById('hd-tag').textContent = PARQUE_CONFIG.nombre;
-document.getElementById('legal').innerHTML = `ARAUCO ${PARQUE_CONFIG.programa} · ${PARQUE_CONFIG.ubicacion}<br/>Tus datos se tratan conforme a la Ley N°19.628`;
+pintarIconos();
+const $ = id => document.getElementById(id);
+$('legal').innerHTML = `${PARQUE_CONFIG.programa} · ${PARQUE_CONFIG.ubicacion}<br/>Tus datos se tratan conforme a la Ley N°19.628`;
 
-const checks = { 'chk-tc': false };
-
-function toggleCheck(id) {
-  checks[id] = !checks[id];
-  document.getElementById(id).classList.toggle('checked', checks[id]);
-  updateBtn();
-}
-
-function updateBtn() {
-  const allChecked = Object.values(checks).every(v => v);
-  document.getElementById('submit-btn').classList.toggle('enabled', allChecked);
-}
-
-function go() {
-  const nombre = document.getElementById('nombre').value.trim();
-  const email  = document.getElementById('email').value.trim();
-  const tel    = document.getElementById('tel').value.trim();
-
-  if (!nombre) {
-    document.getElementById('nombre').focus();
-    return;
+// La casilla se habilita solo al llegar al final del texto
+const tc = $('tc');
+function avanzar() {
+  const total = tc.scrollHeight - tc.clientHeight;
+  const a = total > 0 ? Math.min(1, tc.scrollTop / total) : 1;
+  $('avance').style.transform = `scaleX(${a})`;
+  if (total - tc.scrollTop <= 8 && $('acepto').disabled) {
+    $('acepto').disabled = false;
+    $('pista').textContent = 'Listo. Ahora puedes aceptar.';
   }
-
-  const btn = document.getElementById('submit-btn');
-  btn.classList.add('loading');
-  btn.innerHTML = '<span>Registrando...</span>';
-
-  const uid = 'v_' + Date.now() + '_' + Math.random().toString(36).slice(2,7);
-  const ts  = new Date().toISOString();
-
-  // 1. Enviar a Google Sheet via Apps Script (URL desde config.js)
-  const formData = new FormData();
-  formData.append('nombre',    nombre);
-  formData.append('email',     email);
-  formData.append('telefono',  '+569' + tel);
-  formData.append('ubicacion', PARQUE_CONFIG.ubicacion);
-  formData.append('locKey',    PARQUE_CONFIG.locKey);
-  formData.append('timestamp', ts);
-  formData.append('aceptado',  true);
-
-  if (APPS_SCRIPT_URL && !APPS_SCRIPT_URL.startsWith('TODO')) {
-    fetch(APPS_SCRIPT_URL, { method:'POST', body: formData, mode:'no-cors' })
-      .catch(() => {});
-  }
-
-  // 2. Guardar en sessionStorage
-  const visitante = { nombre, email, tel, uid, monitoreo: true, ts };
-  sessionStorage.setItem('collico_v', JSON.stringify(visitante));
-
-  // 3. Ir al mapa tras breve pausa
-  setTimeout(() => {
-    window.location.href = 'mapa.html';
-  }, 600);
 }
+tc.addEventListener('scroll', avanzar, { passive: true });
+document.fonts.ready.then(avanzar);
+
+function fallo(texto, campo) { $('error').textContent = texto; campo.focus(); }
+
+$('form').addEventListener('submit', async e => {
+  e.preventDefault();
+  $('error').textContent = '';
+  const nombre = $('nombre').value.trim(), email = $('email').value.trim();
+  const tel = $('tel').value.replace(/\D/g, '').replace(/^(56)?9(?=\d{8}$)/, '');
+  if (!nombre) return fallo('Escribe tu nombre.', $('nombre'));
+  if (email && !$('email').checkValidity()) return fallo('Revisa tu correo, parece incompleto.', $('email'));
+  if (tel && tel.length !== 8) return fallo('El teléfono debe tener 8 números después del +56 9.', $('tel'));
+  if ($('acepto').disabled) return fallo('Lee los términos hasta el final para continuar.', tc);
+  if (!$('acepto').checked) return fallo('Marca la casilla para aceptar los términos.', $('acepto'));
+
+  $('entrar').disabled = true;
+  $('entrar').textContent = 'Registrando…';
+  Visita.guardar({ nombre, inicio: Date.now(), pendiente: {
+    nombre, email, telefono: tel ? '+569' + tel : '', ubicacion: PARQUE_CONFIG.ubicacion,
+    locKey: PARQUE_CONFIG.locKey, timestamp: new Date().toISOString(), aceptado: true
+  } });
+  // Espera poco: sin señal, el registro queda guardado y se envía después
+  await Promise.race([Visita.enviar().catch(() => {}), new Promise(ok => setTimeout(ok, 5000))]);
+  location.href = 'mapa.html';
+});
 </script>
-
-<!-- Dev nav: activar con ?dev=1 en la URL -->
 <script src="assets/devnav.js"></script>
 </body>
 </html>

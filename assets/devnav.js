@@ -32,14 +32,14 @@
       <a href="${link('registro.html')}"  data-page="registro.html"  ${here.includes('registro')  ? 'data-active="1"' : ''}>Registro</a>
       <a href="${link('mapa.html')}"      data-page="mapa.html"      ${here.includes('mapa')      ? 'data-active="1"' : ''}>Mapa</a>
       <a href="${link('supervisor.html')}" data-page="supervisor.html" ${here.includes('supervisor') ? 'data-active="1"' : ''}>Supervisor</a>
-      <button id="dn-reset" title="Limpiar sessionStorage y recargar">🧹</button>
+      <button id="dn-reset" title="Limpiar registro y recargar">Limpiar</button>
       <button id="dn-close" title="Cerrar este panel (queda dev mode activo)">×</button>
     `;
     document.body.appendChild(panel);
     
     document.getElementById('dn-reset').onclick = () => {
-      sessionStorage.clear();
-      alert('sessionStorage limpiado · recargando...');
+      localStorage.removeItem('collico_visita');
+      alert('registro limpiado · recargando...');
       location.reload();
     };
     document.getElementById('dn-close').onclick = () => panel.remove();
@@ -53,7 +53,7 @@
       background:rgba(8,12,10,0.94); backdrop-filter:blur(8px);
       padding:7px 10px; border-radius:10px;
       border:1px solid rgba(62,201,167,.35);
-      font-family:Inter,system-ui,sans-serif; font-size:12px; color:#F5F9F7;
+      font-family:system-ui,sans-serif; font-size:12px; color:#F5F9F7;
       box-shadow:0 6px 20px rgba(0,0,0,.45);
       max-width:calc(100vw - 24px);
     }
@@ -90,5 +90,5 @@
   if (document.body) build();
   else document.addEventListener('DOMContentLoaded', build);
   
-  console.log('🛠️ Dev mode activo · panel de navegación visible · Reset = 🧹 · Cerrar = ×');
+  console.log('🛠️ Dev mode activo · panel de navegación visible · Reset = Limpiar · Cerrar = ×');
 })();

@@ -1,0 +1,20 @@
+{
+  "rules": {
+    "visitantes": {
+      ".read": "auth != null && root.child('supervisores').child(auth.uid).val() === true",
+      "$uid": {
+        ".write": "auth != null && auth.uid === $uid",
+        ".validate": "!newData.exists() || (newData.child('lat').isNumber() && newData.child('lng').isNumber() && newData.child('ts').isNumber() && newData.child('nombre').isString() && newData.child('nombre').val().length <= 80)"
+      }
+    },
+    "recorridos": {
+      ".read": "auth != null && root.child('supervisores').child(auth.uid).val() === true",
+      "$uid": {
+        "$ts": {
+          ".write": "auth != null && auth.uid === $uid && !data.exists()",
+          ".validate": "newData.child('lat').isNumber() && newData.child('lng').isNumber()"
+        }
+      }
+    }
+  }
+}
