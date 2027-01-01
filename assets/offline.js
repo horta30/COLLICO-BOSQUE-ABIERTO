@@ -17,7 +17,7 @@
 window.OfflineManager = (() => {
   'use strict';
 
-  const STORAGE_KEY = 'cba_offline_status';
+  const STORAGE_KEY = 'cba_offline_status_v2';
 
   const _state = {
     supported:    'serviceWorker' in navigator && 'caches' in window,
@@ -123,12 +123,18 @@ window.OfflineManager = (() => {
       return [];
     }
 
-    const bbox = window.PARQUE_CONFIG.bbox;
     const cfg  = window.OFFLINE_CONFIG;
-    const tileTemplate = window.TILES_CONFIG[cfg.default_style].url;
+    const rel  = window.RELIEVE_CONFIG;
+    return [
+      ..._tilesDe(window.TILES_CONFIG[cfg.default_style].url, cfg.zoom_min, cfg.zoom_max),
+      ..._tilesDe(rel.url, rel.zoom_min, rel.zoom_max)
+    ];
+  }
 
+  function _tilesDe(tileTemplate, zMin, zMax) {
+    const bbox = window.PARQUE_CONFIG.bbox;
     const urls = [];
-    for (let z = cfg.zoom_min; z <= cfg.zoom_max; z++) {
+    for (let z = zMin; z <= zMax; z++) {
       const x0 = _lng2tile(bbox.sw[0], z);
       const x1 = _lng2tile(bbox.ne[0], z);
       const y0 = _lat2tile(bbox.ne[1], z);  // norte = y menor
@@ -195,32 +201,6 @@ window.OfflineManager = (() => {
     precacheTiles,
     recache: () => precacheTiles(true),
     getState: () => Object.assign({}, _state),
-    onChange,
-
-    // Helper: badge HTML para mostrar el estado en topbar
-    // Devuelve un string que se actualiza solo al cambiar el estado.
-    renderBadge: function(containerEl) {
-      if (!containerEl) return;
-      const update = (s) => {
-        let icon, text, color;
-        if (!s.supported)            { icon='–'; text='Sin offline';        color='#666'; }
-        else if (s.precaching)       {
-          const pct = s.progress.total ? Math.round(s.progress.done / s.progress.total * 100) : 0;
-          icon='↓'; text=`Descargando mapa ${pct}%`; color='#0d47a1';
-        }
-        else if (s.ready)            { icon='✓'; text='Mapa listo offline'; color='#1b5e20'; }
-        else if (!s.online)          { icon='⚠'; text='Sin señal';          color='#bf360c'; }
-        else                          { icon='○'; text='Mapa online';        color='#666'; }
-
-        containerEl.style.cssText = `
-          display:inline-flex; align-items:center; gap:6px;
-          padding:4px 10px; border-radius:12px;
-          background:${color}22; color:${color};
-          font-size:11px; font-weight:600; font-family:'Inter',sans-serif;
-        `;
-        containerEl.textContent = icon + ' ' + text;
-      };
-      onChange(update);
-    }
+    onChange
   };
 })();

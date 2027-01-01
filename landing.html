@@ -27,17 +27,17 @@
   <meta name="twitter:description" content="Senderos en bosque nativo · Valdivia. GPS en vivo y planificador de rutas en tu teléfono, sin instalar nada."/>
   <meta name="twitter:image" content="https://horta30.github.io/COLLICO-BOSQUE-ABIERTO/assets/social.jpg"/>
   
-  <link rel="preconnect" href="https://fonts.googleapis.com"/>
-  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="assets/fuentes.css"/>
   <script src="assets/config.js"></script>
   <script src="assets/senderos.js"></script>
+  <script src="assets/visita.js"></script>
   <style>
     :root {
       --bg:   #080C0A;
       --teal: #3EC9A7;
       --t2:   rgba(62,201,167,0.11);
       --w:    #F5F9F7;
-      --m:    rgba(245,249,247,0.5);
+      --m:    #B4C0BA;
       --dim:  rgba(245,249,247,0.06);
       --line: rgba(245,249,247,0.08);
     }
@@ -46,7 +46,7 @@
     body { font-family:'DM Sans',sans-serif; background:var(--bg); color:var(--w); overflow-x:hidden; -webkit-font-smoothing:antialiased; }
 
     .hero { min-height:100svh; position:relative; display:flex; flex-direction:column; justify-content:flex-end; padding:0 20px 52px; overflow:hidden; }
-    .hero-bg { position:absolute; inset:0; background:url('https://images.unsplash.com/photo-1448375240586-882707db888b?w=1000&q=85') center/cover no-repeat; z-index:0; }
+    .hero-bg { position:absolute; inset:0; background:url('assets/bosque.jpg') center/cover no-repeat; z-index:0; }
     .hero-bg::after { content:''; position:absolute; inset:0; background:linear-gradient(to bottom, rgba(8,12,10,0.1) 0%, rgba(8,12,10,0.45) 45%, rgba(8,12,10,0.95) 72%, var(--bg) 100%); }
     .hero-nav { position:absolute; top:0; left:0; right:0; padding:20px; display:flex; align-items:center; justify-content:space-between; z-index:2; }
     .nav-brand { display:flex; align-items:center; gap:8px; }
@@ -60,7 +60,7 @@
 
     h1 { font-family:'Instrument Serif',serif; font-size:clamp(52px,14vw,88px); font-weight:400; line-height:.92; letter-spacing:-1px; margin-bottom:18px; }
     h1 em { font-style:italic; color:var(--teal); }
-    .hero-sub { font-size:15px; line-height:1.65; color:var(--m); max-width:320px; margin-bottom:36px; }
+    .hero-sub { font-size:17px; line-height:1.65; color:var(--m); max-width:320px; margin-bottom:36px; }
     .btn-primary { display:inline-flex; align-items:center; gap:12px; background:var(--teal); color:#050A07; font-size:15px; font-weight:700; padding:16px 28px; border-radius:50px; text-decoration:none; -webkit-tap-highlight-color:transparent; transition:background .15s; }
     .btn-primary:active { background:#5DD9BA; }
 
@@ -84,9 +84,9 @@
     .trail { display:flex; align-items:center; gap:12px; padding:13px 14px; background:var(--dim); border:1px solid var(--line); border-left:3px solid; border-radius:12px; }
     .t-em { width:8px; height:8px; border-radius:50%; flex-shrink:0; margin-top:2px; }
     .t-info { flex:1; min-width:0; }
-    .t-name { font-size:13px; font-weight:700; margin-bottom:4px; }
-    .t-meta { display:flex; flex-wrap:wrap; gap:6px; font-size:10px; color:var(--m); align-items:center; }
-    .badge { font-size:8px; font-weight:700; letter-spacing:.6px; text-transform:uppercase; padding:2px 7px; border-radius:9px; }
+    .t-name { font-size:16px; font-weight:700; margin-bottom:4px; }
+    .t-meta { display:flex; flex-wrap:wrap; gap:8px; font-size:14px; color:var(--m); align-items:center; }
+    .badge { font-size:13px; font-weight:600; padding:2px 7px; border-radius:9px; }
     .b-f  { background:rgba(143,188,143,.18); color:#8FBC8F; }
     .b-md { background:rgba(62,201,167,.16);  color:var(--teal); }
     .b-d  { background:rgba(245,158,11,.18);  color:#FBBF24; }
@@ -94,21 +94,21 @@
     .b-dh { background:rgba(220,38,38,.22);   color:#FCA5A5; }
 
     .disc-pills { display:inline-flex; gap:3px; }
-    .disc-pill { font-size:8px; font-weight:700; padding:1px 5px; border-radius:6px; background:rgba(245,249,247,.07); color:var(--m); border:1px solid var(--line); }
+    .disc-pill { font-size:12px; font-weight:700; padding:1px 5px; border-radius:6px; background:rgba(245,249,247,.07); color:var(--m); border:1px solid var(--line); }
 
     .tech-list { display:flex; flex-direction:column; gap:18px; }
     .tech-item { display:flex; gap:14px; align-items:flex-start; }
     .tech-ic { width:40px; height:40px; flex-shrink:0; background:var(--t2); border:1px solid rgba(62,201,167,.18); border-radius:11px; display:flex; align-items:center; justify-content:center; font-size:18px; }
-    .tech-txt h4 { font-size:14px; font-weight:700; margin-bottom:4px; }
-    .tech-txt p { font-size:13px; color:var(--m); line-height:1.55; }
+    .tech-txt h4 { font-size:16px; font-weight:700; margin-bottom:4px; }
+    .tech-txt p { font-size:15px; color:var(--m); line-height:1.55; }
 
     .cta-block { padding:60px 20px 72px; text-align:center; }
     .cta-block h2 { margin-bottom:12px; }
-    .cta-block p { font-size:14px; color:var(--m); line-height:1.65; margin-bottom:32px; max-width:300px; margin-left:auto; margin-right:auto; }
+    .cta-block p { font-size:16px; color:var(--m); line-height:1.65; margin-bottom:32px; max-width:300px; margin-left:auto; margin-right:auto; }
     .btn-full { display:flex; align-items:center; justify-content:center; gap:10px; width:100%; max-width:360px; margin:0 auto; background:var(--teal); color:#050A07; font-size:16px; font-weight:700; padding:18px; border-radius:50px; text-decoration:none; -webkit-tap-highlight-color:transparent; transition:background .15s; }
     .btn-full:active { background:#5DD9BA; }
 
-    footer { padding:20px; text-align:center; font-size:10px; color:rgba(245,249,247,0.18); border-top:1px solid var(--line); line-height:2; }
+    footer { padding:20px; text-align:center; font-size:13px; color:var(--m); border-top:1px solid var(--line); line-height:2; }
   </style>
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-CGCN6FYGNT"></script>
   <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-CGCN6FYGNT');</script>
@@ -116,7 +116,7 @@
 <body>
 <script>
   // Saltar el auto-redirect al mapa cuando estás en modo dev (?dev=1 o ?demo=1)
-  if (!/[?&](dev|demo)=1/.test(location.search) && sessionStorage.getItem('collico_v')) {
+  if (!/[?&](dev|demo|inicio)=1/.test(location.search) && Visita.leer()) {
     window.location.replace('mapa.html');
   }
 </script>

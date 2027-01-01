@@ -28,12 +28,12 @@ COLLICO-BOSQUE-ABIERTO/
 ├── landing.html          → Presentación + lista de senderos
 ├── registro.html         → Opt-in del visitante (Firebase + Apps Script)
 ├── mapa.html             → Mapa interactivo con GPS y notificaciones
-├── supervisor.html       → Panel supervisor (PIN-protegido, tiempo real)
+├── supervisor.html       → Panel supervisor (correo y clave, tiempo real)
 ├── sw.js                 → Service Worker (cache de tiles offline)
 ├── README.md             → Este archivo
 ├── SETUP-BACKEND.md      → Guía para configurar el backend desde cero
 └── assets/
-    ├── config.js         → Configuración del parque (Firebase, PIN, tiles, etc.)
+    ├── config.js         → Configuración del parque (Firebase, emergencia, tiles, etc.)
     ├── senderos.js       → Fuente única de verdad: senderos, destinos, áreas
     ├── cc.js             → Módulo Collico Companion (TTS, geofence, toast, wake lock)
     └── offline.js        → Cliente del Service Worker + badge "Mapa offline"
@@ -151,7 +151,7 @@ URL: `https://collico-bosque-abierto-default-rtdb.firebaseio.com`
 - Destino: Google Sheet "REGISTROS COLLICO BA" → hoja "REGISTROS"
 - Campos: nombre, email, teléfono, ubicación, locKey, timestamp, aceptado
 
-**PIN supervisor**: `9999`
+**Supervisor**: cuentas en Firebase Authentication (ver SETUP-BACKEND.md)
 
 ---
 
@@ -185,7 +185,7 @@ Ver `assets/config.js` para los parámetros:
 - `PARQUE_CONFIG`: bbox, tótem, total km, total senderos
 - `FIREBASE_CONFIG`: credenciales del backend
 - `APPS_SCRIPT_URL`: endpoint del Apps Script
-- `PIN_SUPERVISOR`: PIN para acceder a `supervisor.html`
+- `EMERGENCIA_CONFIG`: números del botón SOS
 - `TILES_CONFIG`: configuración de tiles (ESRI Satellite/Topo + OSM)
 - `OFFLINE_CONFIG`: pre-cache de tiles para uso sin señal
 

@@ -10,7 +10,7 @@
 
 1. **Firebase Realtime Database** — almacena la posición GPS de los visitantes en tiempo real
 2. **Google Apps Script + Sheet** — registra los datos de cada visitante que se registra
-3. **PIN supervisor** — para acceder a `supervisor.html`
+3. **Cuentas del equipo** — para acceder a `supervisor.html`
 
 Tiempo total: **~15 minutos**.
 
@@ -32,27 +32,14 @@ Tiempo total: **~15 minutos**.
 1. En el menú lateral izquierdo → **"Build"** → **"Realtime Database"**
 2. Click **"Create Database"**
 3. **Location**: `us-central1` (default está bien)
-4. **Security rules**: seleccionar **"Start in test mode"** → Click **"Enable"**
+4. **Security rules**: seleccionar **"Start in locked mode"** → Click **"Enable"**
 
-⚠️ El "test mode" deja la DB abierta a lectura/escritura sin auth — es **lo correcto** para este caso de uso (solo se guardan coordenadas GPS efímeras, sin datos personales sensibles).
+### 1.3 Activar los accesos y publicar las reglas
 
-### 1.3 Configurar reglas de seguridad permanentes
+1. **"Build"** → **"Authentication"** → **"Sign-in method"**: activar **Anonymous** (visitantes) y **Email/Password** (equipo del parque).
+2. Realtime Database → pestaña **"Rules"** → pegar el contenido de `database.rules.json` → **"Publish"**.
 
-1. En Realtime Database → pestaña **"Rules"**
-2. Reemplazar el contenido por:
-
-```json
-{
-  "rules": {
-    ".read": true,
-    ".write": true
-  }
-}
-```
-
-3. Click **"Publish"**
-
-> Las reglas son las mismas que ya usabas en el piloto TEST-04. Si el día de mañana querés cerrar la DB, basta con cambiar estas reglas — no hay que tocar código.
+Con esas reglas cada visitante escribe solo su propia posición y nadie, salvo un supervisor, puede leerlas. Nunca dejar `.read` o `.write` en `true`.
 
 ### 1.4 Registrar una app web
 
@@ -174,32 +161,25 @@ const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycb.../exec';
 
 ---
 
-## PASO 3 · PIN supervisor (1 min)
+## PASO 3 · Cuentas de supervisor (3 min)
 
-Abrir `assets/config.js` y reemplazar:
+1. Firebase → **Authentication** → **Users** → **Add user**: correo y clave de la persona.
+2. Copiar su **User UID**.
+3. Realtime Database → **Data** → crear `supervisores` / `<User UID>` con valor `true` (booleano).
 
-```javascript
-const PIN_SUPERVISOR = 'TODO_DEFINIR_4_DIGITOS';
-```
+Para quitar el acceso, borrar esa línea. Una cuenta por persona; las claves no se guardan en el código.
 
-por algo como:
+## PASO 4 · Número de emergencia
 
-```javascript
-const PIN_SUPERVISOR = '4521';   // ← define un PIN de 4 dígitos
-```
-
-⚠️ Compartí el PIN solo con el equipo del parque que necesite el panel supervisor.
-
-✅ Listo el paso 3.
+En `assets/config.js`, `EMERGENCIA_CONFIG.parque`: número del equipo del parque. Vacío = solo se muestran 131, 133 y 130.
 
 ---
 
 ## Verificación
 
-Con los 3 pasos completos, `assets/config.js` debería tener:
+Con los pasos completos, `assets/config.js` debería tener:
 - `FIREBASE_CONFIG` → con valores reales (sin "TODO_…")
 - `APPS_SCRIPT_URL` → URL real de tu Apps Script
-- `PIN_SUPERVISOR` → 4 dígitos definidos
 
 Subir todo a GitHub (`COLLICO-BOSQUE-ABIERTO`) y activar GitHub Pages:
 1. GitHub → Settings → Pages → Source: `main` / root → Save
@@ -213,7 +193,7 @@ Subir todo a GitHub (`COLLICO-BOSQUE-ABIERTO`) y activar GitHub Pages:
 4. **Esperar 3 segundos**, abrir el Sheet → debe aparecer una fila nueva en `Registros`
 5. Click "Comenzar" en el overlay → permitir GPS
 6. En otra pestaña, abrir `https://horta30.github.io/COLLICO-BOSQUE-ABIERTO/supervisor.html`
-7. Ingresar el PIN → debería aparecer el visitante (tú) en el mapa en tiempo real
+7. Entrar con correo y clave → debería aparecer el visitante (tú) en el mapa en tiempo real
 
 ---
 
@@ -224,6 +204,6 @@ Cuando quieras agregar un parque nuevo (Tirúa, Caramávida, etc.):
 1. **Clonar el repo** `COLLICO-BOSQUE-ABIERTO` → renombrarlo (ej. `TIRUA-BOSQUE-ABIERTO`)
 2. **Editar `assets/config.js`** — solo los valores de `PARQUE_CONFIG` (id, nombre, locKey, ubicacion, centro, totem, bbox)
 3. **Reemplazar `assets/senderos.js`** con los datos del nuevo parque
-4. **Repetir pasos 1-3** de este archivo (Firebase, Apps Script, PIN nuevos)
+4. **Repetir pasos 1-3** de este archivo (Firebase, Apps Script y cuentas nuevas)
 
 Ningún otro archivo necesita cambios. El módulo `cc.js`, el `sw.js`, los HTMLs — todo se adapta solo desde `config.js` y `senderos.js`.

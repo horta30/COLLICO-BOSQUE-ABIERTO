@@ -7,7 +7,7 @@
 //   1. Duplica este archivo y modifica los valores en PARQUE_CONFIG
 //   2. Crea un Firebase project nuevo y pega su config en FIREBASE_CONFIG
 //   3. Crea un Google Apps Script nuevo y pega su URL en APPS_SCRIPT_URL
-//   4. Cambia el PIN_SUPERVISOR
+//   4. Crea los usuarios del equipo en Firebase (ver SETUP-BACKEND.md)
 //   5. Reemplaza assets/senderos.js con los datos del nuevo parque
 //   6. Listo — ningún otro archivo del proyecto requiere cambios
 //
@@ -91,11 +91,18 @@ const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyPC8xTiy-KRl5-
 
 
 // =============================================================================
-// PIN — Acceso al panel supervisor.html
+// EMERGENCIA — contactos del botón SOS
 // =============================================================================
-// ⚠️ DEFINIR un PIN de 4 dígitos para el equipo del parque
-//
-const PIN_SUPERVISOR = '9999';
+// Dejar vacío hasta que el parque confirme el número; mientras tanto el botón
+// muestra solo los números nacionales.
+const EMERGENCIA_CONFIG = {
+  parque: '',
+  nacionales: [
+    { nombre: 'Ambulancia (SAMU)', numero: '131', icono: 'ambulance' },
+    { nombre: 'Carabineros',       numero: '133', icono: 'shield-check' },
+    { nombre: 'Incendio forestal (CONAF)', numero: '130', icono: 'flame' }
+  ]
+};
 
 
 // =============================================================================
@@ -117,6 +124,16 @@ const TILES_CONFIG = {
     url:   'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
     attribution: '© OpenStreetMap'
   }
+};
+
+
+// Relieve 3D (datos abiertos AWS Terrain Tiles, sin costo ni llave)
+const RELIEVE_CONFIG = {
+  url: 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png',
+  zoom_min: 11,
+  zoom_max: 14,
+  exageracion: 1.4,
+  attribution: 'Relieve: AWS Terrain Tiles'
 };
 
 
@@ -143,6 +160,7 @@ const OFFLINE_CONFIG = {
 window.PARQUE_CONFIG    = PARQUE_CONFIG;
 window.FIREBASE_CONFIG  = FIREBASE_CONFIG;
 window.APPS_SCRIPT_URL  = APPS_SCRIPT_URL;
-window.PIN_SUPERVISOR   = PIN_SUPERVISOR;
+window.EMERGENCIA_CONFIG = EMERGENCIA_CONFIG;
+window.RELIEVE_CONFIG   = RELIEVE_CONFIG;
 window.TILES_CONFIG     = TILES_CONFIG;
 window.OFFLINE_CONFIG   = OFFLINE_CONFIG;
